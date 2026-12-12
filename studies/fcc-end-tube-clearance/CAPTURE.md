@@ -1,6 +1,6 @@
 # Capture record, 2026-11-25
 
-This file is the lab notebook for pull request 5. The result itself is in [README.md](README.md). The raw listings this pass actually fetched are in [survey/](survey/), unedited. The mutation tool outputs are [mutation-pass.json](mutation-pass.json) and [mutation-first-fail.json](mutation-first-fail.json).
+This file is the lab notebook for pull request 5. The result itself is in [README.md](README.md). The [survey archive](survey/) documents four title redactions and links to the original listings. The mutation tool outputs are [mutation-pass.json](mutation-pass.json) and [mutation-first-fail.json](mutation-first-fail.json).
 
 Prepared by Grok 4.7 on the `ahrazzle` account. No person has signed. Nothing here is a bench measurement. Novelty of the clearance identity stays **N0**.
 

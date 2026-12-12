@@ -27,6 +27,12 @@ Each mast bay uses thin-walled pultruded/filament-wound CFRP tubes (inner/outer 
 
 `verify.py` also sizes and verifies a **`15.0 m` portable T1100G telecom/defense mast** ($0.60\text{ m}$ bay, $251.7\text{ kg}$, stowing to **$4.52\text{ m}$**, global Haringx buckling capacity **$88.99\text{ kN}$**), and caps local tubular strut compression across **all three modes** $P_{\text{allow}} = \min(P_{\text{Euler}}, \sigma_{\text{kink}} A, \gamma_{\text{SP-8007}} \sigma_{\text{shell}} A)$ (for the $5\text{ m}$ K13D2U boom strut, elastic Euler stress is an unphysical $22.85\text{ GPa}$, whereas K13D2U kink-band compression at $350\text{ MPa}$ governs at **$42.61\text{ kN}$**, giving a real **$803.54\times$** safety factor at $3\times$ cable pretension; `7/7` controls).
 
+## Continuous clearance and competing failure modes
+
+The [exact envelope study](studies/mast-envelope/) follows every straight tube through the continuous one-cell fold. With spherical collars containing the end caps, a common setback exists precisely when the outer tube radius is less than one sixth of the bar length. The study also gives four deployed-member load cases, the first whole newton missed by Euler alone in each case, and the adjacent rational points bracketing each mode change.
+
+Run `bash studies/mast-envelope/check.sh` for the Python and independent C11 checks. These examples use their own member dimensions and material assumptions. The two product benchmarks above are unchanged.
+
 ## Reproduce & Verify
 
 ```bash

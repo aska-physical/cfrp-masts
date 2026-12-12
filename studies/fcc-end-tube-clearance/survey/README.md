@@ -1,6 +1,6 @@
 # gh snapshots, 2026-11-25T02:00Z
 
-Unedited stdout from the discovery commands in the pass that produced the tube-clearance checker. Account `ahrazzle`. Descriptions are cut where `gh` cut them.
+Output from the discovery commands for the tube-clearance checker. Four unrelated pull request titles in `gh-moissanite-and-open-prs.txt` have had project codes redacted. The [original snapshot](https://github.com/aska-physical/cfrp-masts/blob/ef394839fbae064c5271158306b8a8ca350dc916/studies/fcc-end-tube-clearance/survey/gh-moissanite-and-open-prs.txt) is preserved in the commit history. Account `ahrazzle`. Descriptions are cut where `gh` cut them.
 
 | File | What it is |
 |---|---|
