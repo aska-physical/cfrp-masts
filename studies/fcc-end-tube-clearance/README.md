@@ -4,7 +4,7 @@ Receiving-side checker for [cfrp-masts#1](https://github.com/aska-physical/cfrp-
 
 Novelty label: **N0**. Oracle: **exact**. The closed form is the fcc row of `Foundation-0/incentre-lattices` `results/fold-m1/PROOF.md` at commit `96f7bc7ed52e27d472b3ba69c5f555c1cbf307cc` (blob `bd396624fd7f443db89c243c4d6a28d443724800`). Segment distance is classical. The local fact is a scope correction: the proved ball packing does not clear a tube whose outer radius equals the proved ball radius.
 
-The lab notebook is [CAPTURE.md](CAPTURE.md): the hand check, the lattice enumeration, both mutation runs, and every seam from this pass that was not transferred. Raw `gh` listings are in [survey/](survey/).
+The lab notebook is [CAPTURE.md](CAPTURE.md): the hand check, the lattice enumeration, both mutation runs, and every seam from this pass that was not transferred. Archived `gh` listings are in [survey/](survey/).
 
 ## The state
 
@@ -40,6 +40,8 @@ The search box is exhaustive for this minimum: every lattice vector with a coeff
 A second distance formula (scalar triple product, written in the test file) agrees on every non-incident pair. Opposite octahedron edges stay at squared distance `2`. They are not the witness. The witness is an edge against a linking bar, so the tight gap is mid-span, not at the hinge.
 
 ## What this does not show
+
+The [subsequent envelope study](../mast-envelope/) treats the continuous fold and shared joints separately. The scope of this archived checker remains the endpoint.
 
 - The path. `fold-m1` certifies ball centers along a sampled trajectory. It does not certify segment distances. The interior of the fold is **NOT_SHOWN**.
 - A collar at a shared vertex. That clearance is identically zero; it is a joint, and this checker leaves it out.

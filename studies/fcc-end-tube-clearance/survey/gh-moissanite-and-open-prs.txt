@@ -42,7 +42,7 @@ Moissanite-Labs/excalibur	2026-04-03T22:31:52Z	Excalibur is a highly opinionated
 Foundation-0/math0	41	false	2026-11-25T01:34:03Z	studies(s82): cross-field propagation of VP != VNP proof engines (CAT(0) Strassen, 184/184 1D CNOT, Laurent poles, MoE Cheeger & 13 Lean 4.36 theorems)
 Foundation-0/math0	40	false	2026-11-25T01:32:29Z	studies(s81): exact MotifBench ESMFold vs AF2 orphan-collapse tomography, SE(3) chirality & 15 Lean 4.36 theorems
 Foundation-0/math0	39	false	2026-11-25T01:26:56Z	studies(s76): exact L-layer Loop-Schur metric tensor, complex-curl bias & 19 Lean 4.36 theorems for CircularEP
-Foundation-0/aletheia	73	false	2026-11-25T01:31:35Z	evidence(s77): Mellin-GLU quantization-margin rescue, WSP-Gym CS-08/CS-18 exact audit & DPI/BWI 3-regime tomography (18/18 Lean 4.36.0)
+Foundation-0/aletheia	73	false	2026-11-25T01:31:35Z	evidence(s77): Mellin-GLU quantization-margin rescue, WSP-Gym [redacted] exact audit & DPI/BWI 3-regime tomography (18/18 Lean 4.36.0)
 Foundation-0/math0	38	false	2026-11-25T00:45:53Z	studies(s75): independent forensic, mathematical-engine & Lean 4.36.0 tomography of anthropics/formal-math/vp-vnp (VP != VNP over every field)
 Foundation-0/aletheia	72	false	2026-11-25T01:32:57Z	evidence(s80): Rocket async-RL parity, songe idle-sleep ratchet audit & Unsloth CCE 8 GiB roofline (18/18 zero-axiom Lean 4.36.0)
 Foundation-0/aletheia	71	false	2026-11-24T22:52:37Z	evidence: add Track S71 competing-potential 64B proximity-horizon AVX-512 unlock and 20 Lean 4.36.0 theorems (Refs #27)
@@ -57,9 +57,9 @@ Foundation-0/aletheia	63	false	2026-11-24T22:52:16Z	evidence(s55): 923-byte modu
 Foundation-0/aletheia	62	false	2026-11-24T22:52:13Z	evidence(s62c): 24 universal Lean 4.36.0 CEER dissipative & Schur foundation theorems
 Foundation-0/aletheia	61	false	2026-11-24T22:52:10Z	evidence(s57): 24 pure-Init Lean 4.36.0 kernel-checked Wave-2 certificates
 Foundation-0/aletheia	60	false	2026-11-24T22:52:07Z	evidence(s65): two-way competing-potential barrier & race-to-sleep silicon unlock (10 Lean 4.36 theorems)
-Foundation-0/aletheia	59	false	2026-11-24T21:39:39Z	evidence: add pure-Z/Q CS-24 Mock-Anchor Silicon Divergence gate (Refs #27)
+Foundation-0/aletheia	59	false	2026-11-24T21:39:39Z	evidence: add pure-Z/Q [redacted] Mock-Anchor Silicon Divergence gate (Refs #27)
 Foundation-0/aletheia	58	false	2026-11-24T21:39:38Z	feat(mutator): add opt-in parallel --workers N /dev/shm acceleration with bit-identical output
-Foundation-0/aletheia	56	false	2026-11-24T21:39:36Z	evidence: add pure-Z/Q Silq x CS-21 boundary-cost compiler & live Lean 4.36.0 kernel proofs (Refs #27)
+Foundation-0/aletheia	56	false	2026-11-24T21:39:36Z	evidence: add pure-Z/Q Silq x [redacted] boundary-cost compiler & live Lean 4.36.0 kernel proofs (Refs #27)
 Foundation-0/math0	37	false	2026-11-24T21:42:09Z	studies: add pure-Z/Q Escher self-application dual-miner & minimum hitting-set study
 Foundation-0/math0	36	false	2026-11-24T21:39:23Z	studies: add pure-Z/Q viscoplastic plate tectonics as ReLU neural network regions suite
 Foundation-0/aletheia	55	false	2026-11-24T21:39:34Z	evidence: add pure-Z/Q zero-Delta-W state-transport & yield-surface tomography operator (Refs #27)
@@ -70,7 +70,7 @@ Foundation-0/math0	32	false	2026-11-24T21:39:19Z	studies: add pure-Z/Q Girih, Bo
 Foundation-0/math0	31	false	2026-11-24T21:39:18Z	studies: add pure-Z/Q Borel-Ecalle resurgence & Zagier quantum modularity suite
 Foundation-0/aletheia	54	false	2026-11-24T21:39:33Z	fix(evidence/s38): close #52 follow-ups (N0 novelty, Gottesman-Knill scope, CZ const-control, non-hanging renameat2 skip)
 Foundation-0/math0	30	false	2026-11-24T21:42:04Z	studies: add Track S29 zero-float pure-Z/Q Terence Tao exact-operator quintet
-Foundation-0/aletheia	53	false	2026-11-24T21:39:32Z	feat(flow-audit): add continual toroidal-poloidal flow diagnostics (CS-01, CS-22, CS-23)
+Foundation-0/aletheia	53	false	2026-11-24T21:39:32Z	feat(flow-audit): add continual toroidal-poloidal flow diagnostics ([redacted])
 Foundation-0/aletheia-shell	2	false	2026-11-24T21:41:43Z	fix(boot): harden prep-boot-drive.sh fail-closed gates (confirm, self-target, ISO verify, device paths)
 Foundation-0/aletheia	35	false	2026-11-24T21:42:39Z	fix(safety): close shell-wrapper/bunx/JSON-key evasions and enforce bounded streaming reads
 Foundation-0/aletheia	34	false	2026-11-25T00:43:57Z	fix(audit,gates_v2): harden Lean 4 static scan, target-root checks, and strict gates_v2 parsing (Refs #13)
