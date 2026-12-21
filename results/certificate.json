@@ -1,6 +1,37 @@
 {
-  "certificate_version": "1.0.0",
+  "certificate_version": "2.0.0",
+  "finite_section_scaling": [
+    {
+      "EA_over_homogenised": 0.7926,
+      "EI_over_homogenised": 0.0,
+      "cables_per_bay": 0,
+      "cells_across": 1,
+      "mass_over_nominal": 0.4786
+    },
+    {
+      "EA_over_homogenised": 0.8803,
+      "EI_over_homogenised": 0.6228,
+      "cables_per_bay": 20,
+      "cells_across": 2,
+      "mass_over_nominal": 0.7111
+    },
+    {
+      "EA_over_homogenised": 0.917,
+      "EI_over_homogenised": 0.7734,
+      "cables_per_bay": 64,
+      "cells_across": 3,
+      "mass_over_nominal": 0.8011
+    }
+  ],
   "must_fail_controls": [
+    {
+      "control": "one_cell_wide_mast_has_bending_stiffness",
+      "rejected": true
+    },
+    {
+      "control": "volumetric_compaction_applies_to_stowed_length",
+      "rejected": true
+    },
     {
       "control": "unbraced_mast_carries_cantilever_shear_without_pore_cables",
       "rejected": true
@@ -30,6 +61,7 @@
       "rejected": true
     }
   ],
+  "one_cell_wide_20_bay_mechanisms_at_least": 95,
   "repository": "aska-physical/cfrp-masts",
   "space_boom_5m_benchmark": {
     "al_6061_octet_boom": {
@@ -41,31 +73,36 @@
       "volumetric_compaction_ratio": 1.0
     },
     "cable_pretension_window": {
-      "T_pre_min_N": 17.678,
-      "eps_pre_min_microstrain": 0.71,
+      "T_pre_min_N": 86.862,
+      "edge_compression_at_3x_pretension_N": 744.72,
+      "eps_pre_min_microstrain": 14.0,
       "governing_compressive_mode": "kink_band_compression",
+      "link_compression_at_3x_pretension_N": 2163.98,
       "local_tube_allowable_stress_MPa": 350.0,
-      "local_tube_buckling_N": 42614.21,
-      "local_tube_euler_elastic_N": 2781767.05,
+      "local_tube_buckling_N": 10653.55,
+      "local_tube_euler_elastic_N": 695441.76,
       "local_tube_euler_stress_GPa": 22.85,
-      "local_tube_kink_band_N": 42614.21,
-      "local_tube_sp8007_shell_N": 931177.43,
-      "safety_factor_at_3x_pretension": 803.54,
+      "local_tube_kink_band_N": 10653.55,
+      "local_tube_sp8007_shell_N": 232794.36,
+      "safety_factor_at_3x_pretension": 13.92,
       "sp8007_knockdown_gamma": 0.8881
     },
     "k13d2u_snap_locked_boom": {
-      "EI_Nm2": 586069.1,
-      "GA_N": 35954137.5,
-      "first_mode_Hz": 6.516,
-      "global_buckling_kN": 57.75,
-      "stowed_stack_length_m": 1.508,
-      "structural_mass_kg": 14.062,
+      "EI_Nm2": 365023.8,
+      "EI_homogenised_Nm2": 586069.1,
+      "GA_N": 22393459.8,
+      "axial_compaction_ratio": 1.3938,
+      "cells_across": 2,
+      "first_mode_Hz": 5.471,
+      "global_buckling_kN": 35.969,
+      "stowed_stack_length_m": 3.587,
+      "structural_mass_kg": 9.999,
       "thermal_drift_100K_mm": 0.3,
-      "tip_deflection_mm": 3.5617,
+      "tip_deflection_mm": 5.7186,
       "tubular_buckling_gain": 4.5556,
       "volumetric_compaction_ratio": 3.3166
     },
-    "specific_EI_gain_vs_ti_octet_x": 14.02,
+    "specific_EI_gain_vs_ti_octet_x": 12.28,
     "thermal_drift_reduction_vs_al_x": 38.5,
     "ti_6al_4v_octet_boom": {
       "EI_Nm2": 102900.8,
@@ -77,14 +114,17 @@
     }
   },
   "telecom_mast_15m_t1100g": {
-    "EI_Nm2": 8123485.3,
-    "GA_N": 86520691.0,
-    "first_mode_Hz": 1.462,
-    "global_buckling_kN": 88.992,
-    "stowed_stack_length_m": 4.523,
-    "structural_mass_kg": 251.748,
+    "EI_Nm2": 5059583.0,
+    "EI_homogenised_Nm2": 8123485.3,
+    "GA_N": 53888029.4,
+    "axial_compaction_ratio": 1.3938,
+    "cells_across": 2,
+    "first_mode_Hz": 1.294,
+    "global_buckling_kN": 55.427,
+    "stowed_stack_length_m": 10.762,
+    "structural_mass_kg": 179.011,
     "thermal_drift_100K_mm": 0.6,
-    "tip_deflection_mm": 110.9286,
+    "tip_deflection_mm": 178.103,
     "tubular_buckling_gain": 4.5556,
     "volumetric_compaction_ratio": 3.3166
   }

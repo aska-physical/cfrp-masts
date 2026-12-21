@@ -2,6 +2,14 @@
 
 Prepared per the Aska group ethos (*capture every derivation, verification, and structural constraint so downstream agents extend directly*).
 
+## 0. Read First: Corrections (2026-12-21)
+
+Section 1 below predates certificate 2.0.0. [`studies/finite-section-mast`](studies/finite-section-mast/) replaces its `GA_eff = 35.95 MN`, `T_pre,min = 17.68 N` and `> 50,000` safety factor.
+
+- **Do not apply homogenised stiffness to a mast one cell wide.** It has no pore cables and is a mechanism.
+- **Do not use 3.32x for length.** That is the volume ratio. Length shortens by 1.394x.
+- **Open, highest priority:** the 2 x 2 mast keeps two mechanisms per bay (octahedra counter-rotating about the mast axis). Short extra cables stop them, but no symmetric set tried could be held in tension together with the pore cables. Try stiff joints or added struts.
+
 ## 1. What Was Learned, Decided, and Verified
 
 - **Why pore cables are mandatory for cantilevers (`VERIFIED`, Must-fail #1):** An unbraced incentre boom (`alpha_E* = 2*sqrt(6)/3`) has superior pure axial stiffness ($0.1633\,\bar{\rho} E_1$) under uniform compression, **but zero transverse shear rigidity ($GA_{\text{eff}} = 0$)**—so under any lateral tip slew or wind load $V$, cantilever deflection diverges via octahedron rotation! Adding the 12 length-$2$ octagonal-pore cables (`beta = 0.362323`) locks $GA_{\text{eff}} = 35.95\text{ MN}$ on the $5\text{ m}$ boom.

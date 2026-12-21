@@ -4,6 +4,7 @@
 from __future__ import annotations
 
 import argparse
+import itertools
 import json
 import math
 import sys
@@ -123,6 +124,168 @@ def evaluate_local_strut_compression(
     }
 
 
+# ---------------------------------------------------------------------------
+# Finite cross-section model.
+#
+# The homogenised constants 0.128051509 / 0.0490981109 describe an infinite
+# lattice. A mast is a finite stack: n x n cells across, open on its sides.
+# Every pore cable joins two cells that differ along two lattice axes, so a
+# mast one cell wide contains no cable at all, and its octahedra are strung on
+# single pinned link bars. The functions below assemble the actual bars.
+# Lengths are in cells; every bar force is divided by rho_bar*E1*cell^2.
+# ---------------------------------------------------------------------------
+BETA_CABLE = 0.3623231811
+ALPHA_LINK = 2.0 * math.sqrt(2.0)
+HOMOGENISED_E, HOMOGENISED_G = 0.128051509, 0.0490981109
+_NODE_OFFSET = 1.0 - math.sqrt(0.5)
+_STRUT_RATIO = math.sqrt(2.0) - 1.0
+_GEOM_FACTOR = (12.0 + 6.0 * math.sqrt(2.0)) * _STRUT_RATIO + 12.0 * BETA_CABLE
+# Length of an axial lattice vector, deployed over folded, in the continuous
+# m=1 fold L_s = (2+a)I + uC, a^2 + 2u^2 = 2: |row|^2 = 6 + 4a, a = sqrt(2) -> 0.
+AXIAL_COMPACTION = (2.0 + math.sqrt(2.0)) / math.sqrt(6.0)
+
+
+def mast_bars(cells_across: int, layers: int) -> tuple[list[tuple[float, ...]], list[tuple[int, int, str, float]]]:
+    """Nodes and bars (i, j, kind, relative area) of a cells_across^2 x layers mast."""
+    for val, name in ((cells_across, "cells_across"), (layers, "layers")):
+        if type(val) is not int or val < 1:
+            raise CheckFailure(f"{name} must be a positive int, got {val!r}")
+    dims = (cells_across, cells_across, layers)
+
+    def node(cell: tuple[int, ...], axis: int, positive: bool) -> int:
+        return 6 * ((cell[2] * dims[1] + cell[1]) * dims[0] + cell[0]) + 2 * axis + (0 if positive else 1)
+
+    def shift(cell: tuple[int, ...], *axes: int) -> tuple[int, ...]:
+        return tuple(c + (1 if k in axes else 0) for k, c in enumerate(cell))
+
+    nodes: list[tuple[float, ...]] = []
+    bars: list[tuple[int, int, str, float]] = []
+    for z, y, x in itertools.product(range(dims[2]), range(dims[1]), range(dims[0])):
+        cell = (x, y, z)
+        for axis in range(3):
+            for sign in (1.0, -1.0):
+                nodes.append(tuple(float(c) + (sign * _NODE_OFFSET if k == axis else 0.0) for k, c in enumerate(cell)))
+        for a, b in ((0, 1), (0, 2), (1, 2)):
+            for pa, pb in itertools.product((True, False), repeat=2):
+                bars.append((node(cell, a, pa), node(cell, b, pb), "edge", 1.0))
+        for a in range(3):
+            if cell[a] + 1 < dims[a]:
+                bars.append((node(cell, a, True), node(shift(cell, a), a, False), "link", ALPHA_LINK))
+        for a, b in ((0, 1), (0, 2), (1, 2)):
+            if cell[a] + 1 < dims[a] and cell[b] + 1 < dims[b]:
+                ca, cb, cab = shift(cell, a), shift(cell, b), shift(cell, a, b)
+                for i, j in (
+                    (node(cell, a, True), node(cab, b, False)),
+                    (node(cell, b, True), node(cab, a, False)),
+                    (node(ca, a, False), node(cb, b, False)),
+                    (node(ca, b, True), node(cb, a, True)),
+                ):
+                    bars.append((i, j, "cable", BETA_CABLE))
+    return nodes, bars
+
+
+def _solve_semidefinite(matrix: list[list[float]], rhs: list[list[float]]) -> list[list[float]]:
+    """Gauss-Jordan for a PSD system; refuses a load that would drive a mechanism."""
+    n, scale = len(matrix), max(matrix[i][i] for i in range(len(matrix)))
+    rows = [list(matrix[i]) + list(rhs[i]) for i in range(n)]
+    left, pivots = set(range(n)), []
+    while left:
+        p = max(left, key=lambda i: rows[i][i])
+        if rows[p][p] <= 1e-9 * scale:
+            break
+        left.remove(p)
+        pivots.append(p)
+        inv = 1.0 / rows[p][p]
+        rows[p] = [v * inv for v in rows[p]]
+        for i in range(n):
+            f = rows[i][p]
+            if i != p and f != 0.0:
+                rows[i] = [v - f * w for v, w in zip(rows[i], rows[p])]
+    for i in left:
+        require(all(abs(v) <= 1e-9 * scale for v in rows[i][n:]), "section load drives a mechanism")
+    solution = [[0.0] * (len(rows[0]) - n) for _ in range(n)]
+    for p in pivots:
+        solution[p] = rows[p][n:]
+    return solution
+
+
+def evaluate_finite_section(cells_across: int) -> dict[str, Any]:
+    """Exact St-Venant response of one mast bay, pin-jointed, open sides.
+
+    Each layer repeats the previous one up to a rigid motion, so one layer of
+    nodes is solved for unit axial strain, unit curvature, and a unit uniform
+    cable shortening (the self-stress reached when the cables snap taut).
+    """
+    nodes, bars = mast_bars(cells_across, 2)
+    m, mid = 6 * cells_across**2, 0.5 * (cells_across - 1)
+    stiff = [[0.0] * (3 * m) for _ in range(3 * m)]
+    load = [[0.0] * 3 for _ in range(3 * m)]
+    kept = []
+    for i, j, kind, area in bars:
+        if i >= m and j >= m:
+            continue
+        d = [q - p for p, q in zip(nodes[i], nodes[j])]
+        length = math.sqrt(sum(v * v for v in d))
+        u = [v / length for v in d]
+        g: dict[int, float] = {}
+        gen = [0.0, 0.0, length if kind == "cable" else 0.0]
+        for p, sign in ((j, 1.0), (i, -1.0)):
+            for k in range(3):
+                g[3 * (p % m) + k] = g.get(3 * (p % m) + k, 0.0) + sign * u[k]
+            if p >= m:
+                # Rigid motion between layers: unit stretch; unit rotation about the
+                # y axis through the section centre, midway between the layers.
+                gen[0] += sign * u[2]
+                gen[1] += sign * (u[0] * (nodes[p][2] - 0.5) - u[2] * (nodes[p][0] - mid))
+        k_bar = area / (length * _GEOM_FACTOR)
+        for a, ga in g.items():
+            for b, gb in g.items():
+                stiff[a][b] += k_bar * ga * gb
+            for c in range(3):
+                load[a][c] -= k_bar * ga * gen[c]
+        kept.append((g, gen, k_bar, kind, area * length))
+    disp = _solve_semidefinite(stiff, load)
+    ea = ei = mass = 0.0
+    forces: dict[str, list[tuple[float, float]]] = {"edge": [], "link": [], "cable": []}
+    for g, gen, k_bar, kind, volume in kept:
+        stretch = [sum(ga * disp[a][c] for a, ga in g.items()) + gen[c] for c in range(3)]
+        ea += k_bar * stretch[0] ** 2
+        ei += k_bar * stretch[1] ** 2
+        mass += volume / _GEOM_FACTOR
+        forces[kind].append((k_bar * stretch[1], k_bar * stretch[2]))
+    n = cells_across
+    if ei < 1e-9:
+        ei = 0.0
+    out: dict[str, Any] = {
+        "cells_across": n,
+        "cables_per_bay": len(forces["cable"]),
+        "EA_over_homogenised": ea / (HOMOGENISED_E * n**2),
+        "EI_over_homogenised": ei / (HOMOGENISED_E * n**4 / 12.0),
+        "mass_over_nominal": mass / n**2,
+    }
+    if ei > 0.0 and forces["cable"]:
+        cable_min = min(t for _, t in forces["cable"])
+        require(cable_min > 0.0, "uniform cable shortening leaves a cable slack")
+        out["force_per_root_moment"] = {k: max(abs(f) for f, _ in v) / ei for k, v in forces.items()}
+        out["compression_per_min_cable_tension"] = {
+            k: max(max(0.0, -t) for _, t in forces[k]) / cable_min for k in ("edge", "link")
+        }
+    return out
+
+
+def chain_mechanisms(layers: int) -> int:
+    """Lower bound on the mechanisms of a mast one cell wide, by counting.
+
+    An octahedron with its 12 edges is one rigid body. A chain of N of them is
+    held together by N-1 pinned bars, each removing at most one of the 6(N-1)
+    relative freedoms.
+    """
+    _, bars = mast_bars(1, layers)
+    kinds = [b[2] for b in bars]
+    require(kinds.count("edge") == 12 * layers and kinds.count("cable") == 0, "one-cell mast inventory changed")
+    return 6 * (layers - 1) - kinds.count("link")
+
+
 def evaluate_incentre_mast(
     span_m: float,
     bay_width_m: float,
@@ -135,10 +298,14 @@ def evaluate_incentre_mast(
     tip_mass_kg: float,
     tip_lateral_load_N: float,
     delta_T_K: float = 100.0,
+    *,
+    cells_across: int,
 ) -> dict[str, float]:
+    """bay_width_m is the full cross-section width; the cell size is bay_width_m / cells_across."""
     E1_Pa = E1_GPa * 1e9
+    section = evaluate_finite_section(cells_across)
     if braced:
-        norm_E, norm_G = 0.128051509, 0.0490981109
+        norm_E, norm_G = HOMOGENISED_E, HOMOGENISED_G
     else:
         norm_E, norm_G = 0.163275266, 0.0
 
@@ -146,10 +313,14 @@ def evaluate_incentre_mast(
     G_eff_Pa = norm_G * rho_bar * E1_Pa
     A_mast = bay_width_m**2
     I_mast = (bay_width_m**4) / 12.0
-    EI = E_eff_Pa * I_mast
-    GA = G_eff_Pa * A_mast * (5.0 / 6.0)
+    EI_homogenised = E_eff_Pa * I_mast
+    # Open sides soften the section. The shear stiffness is scaled by the bending
+    # ratio, an assumption; shear is below 1% of the deflection in both benchmarks,
+    # and studies/finite-section-mast checks the total against every bar.
+    EI = EI_homogenised * section["EI_over_homogenised"]
+    GA = G_eff_Pa * A_mast * (5.0 / 6.0) * section["EI_over_homogenised"]
 
-    mass_per_m = rho_bar * rho_solid_kg_m3 * A_mast
+    mass_per_m = rho_bar * rho_solid_kg_m3 * A_mast * section["mass_over_nominal"]
     total_struct_mass_kg = mass_per_m * span_m
 
     if GA <= 0.0:
@@ -174,14 +345,17 @@ def evaluate_incentre_mast(
     thermal_axial_drift_mm = abs(cte_ppm_K * 1e-6 * delta_T_K * span_m) * 1e3
 
     return {
+        "cells_across": cells_across,
         "structural_mass_kg": round(total_struct_mass_kg, 3),
         "EI_Nm2": round(EI, 1),
+        "EI_homogenised_Nm2": round(EI_homogenised, 1),
         "GA_N": round(GA, 1),
         "tip_deflection_mm": round(tip_defl_mm, 4) if math.isfinite(tip_defl_mm) else -1.0,
         "global_buckling_kN": round(P_cr_global_N * 1e-3, 3),
         "first_mode_Hz": round(f1_Hz, 3),
         "volumetric_compaction_ratio": round(compaction_ratio, 4),
-        "stowed_stack_length_m": round(span_m / compaction_ratio, 3),
+        "axial_compaction_ratio": round(AXIAL_COMPACTION, 4),
+        "stowed_stack_length_m": round(span_m / AXIAL_COMPACTION, 3),
         "tubular_buckling_gain": round(tube_buckling_gain, 4),
         "thermal_drift_100K_mm": round(thermal_axial_drift_mm, 4),
     }
@@ -216,9 +390,11 @@ def evaluate_metal_octet_mast(
 
 
 def run_verification() -> dict[str, Any]:
-    k13_boom = evaluate_incentre_mast(5.0, 0.25, 0.025, 562.4, 1800.0, -0.6, 0.80, True, 5.0, 50.0)
-    t1100_mast_15m = evaluate_incentre_mast(15.0, 0.60, 0.030, 195.8, 1554.0, -0.4, 0.80, True, 25.0, 800.0)
-    unbraced_boom = evaluate_incentre_mast(5.0, 0.25, 0.025, 562.4, 1800.0, -0.6, 0.80, False, 5.0, 50.0)
+    k13_boom = evaluate_incentre_mast(5.0, 0.25, 0.025, 562.4, 1800.0, -0.6, 0.80, True, 5.0, 50.0, cells_across=2)
+    t1100_mast_15m = evaluate_incentre_mast(15.0, 0.60, 0.030, 195.8, 1554.0, -0.4, 0.80, True, 25.0, 800.0, cells_across=2)
+    unbraced_boom = evaluate_incentre_mast(5.0, 0.25, 0.025, 562.4, 1800.0, -0.6, 0.80, False, 5.0, 50.0, cells_across=2)
+    one_cell_boom = evaluate_incentre_mast(5.0, 0.25, 0.025, 562.4, 1800.0, -0.6, 0.80, True, 5.0, 50.0, cells_across=1)
+    section = evaluate_finite_section(2)
 
     al_boom = evaluate_metal_octet_mast(5.0, 0.25, 0.025, 68.9, 2700.0, 23.1, 5.0, 50.0)
     ti_boom = evaluate_metal_octet_mast(5.0, 0.25, 0.025, 113.8, 4430.0, 8.6, 5.0, 50.0)
@@ -238,7 +414,12 @@ def run_verification() -> dict[str, Any]:
         f"K13 volumetric compaction ratio ({k13_boom['volumetric_compaction_ratio']}) drifted from 3.3166",
     )
 
-    L_cell = 0.25
+    require(
+        abs(k13_boom["axial_compaction_ratio"] - 1.3938) < 1e-4,
+        f"axial compaction ratio ({k13_boom['axial_compaction_ratio']}) drifted from (2+sqrt2)/sqrt6",
+    )
+
+    L_cell = 0.25 / 2
     R_inc = math.sqrt(2.0) - 1.0
     L_strut = L_cell * R_inc
     geom_factor = (12.0 + 6.0 * math.sqrt(2.0)) * R_inc + 12.0 * 0.3623231811
@@ -254,17 +435,28 @@ def run_verification() -> dict[str, Any]:
     thin_shell_cap = evaluate_local_strut_compression(
         A_intra, L_strut, 562.4, 0.99, sigma_kink_MPa=350.0, E2_GPa=8.0, nu12=0.30, K_eff=1.0
     )
+    # The most compressed cable must stay taut under tip shear plus root bending (50 N x 5 m).
+    M_root_Nm = 50.0 * 5.0
+    bend = {k: v * M_root_Nm / L_cell for k, v in section["force_per_root_moment"].items()}
     T_pre_min_N = 50.0 / (2.0 * math.sqrt(2.0))
+    T_pre_min_N += bend["cable"]
     eps_pre_min = T_pre_min_N / (562.4e9 * A_cable)
-    require(
-        3.0 * T_pre_min_N < 0.20 * P_allow_local_strut_N,
-        f"3x pretension ({3.0 * T_pre_min_N:.3f} N) exceeds 20% of local tube compressive allowable ({0.20 * P_allow_local_strut_N:.2f} N)",
+    # Snapping the cables taut to 3x that minimum compresses the struts, on top of bending.
+    snap = {k: v * 3.0 * T_pre_min_N for k, v in section["compression_per_min_cable_tension"].items()}
+    demand_edge_N = bend["edge"] + snap["edge"]
+    demand_link_N = bend["link"] + snap["link"]
+    link_cap = evaluate_local_strut_compression(
+        ALPHA_LINK * A_intra, L_strut, 562.4, 0.80, sigma_kink_MPa=350.0, E2_GPa=8.0, nu12=0.30, K_eff=1.0
     )
+    SF_strut = min(P_allow_local_strut_N / demand_edge_N, link_cap["P_allow_N"] / demand_link_N)
+    require(SF_strut > 2.0, f"strut compression safety factor {SF_strut:.3f} at 3x pretension is not above 2")
 
     controls = [
+        {"control": "one_cell_wide_mast_has_bending_stiffness", "rejected": chain_mechanisms(20) == 95 and one_cell_boom["EI_Nm2"] == 0.0 and one_cell_boom["tip_deflection_mm"] == -1.0},
+        {"control": "volumetric_compaction_applies_to_stowed_length", "rejected": k13_boom["stowed_stack_length_m"] > 2.0 * 5.0 / k13_boom["volumetric_compaction_ratio"]},
         {"control": "unbraced_mast_carries_cantilever_shear_without_pore_cables", "rejected": unbraced_boom["GA_N"] == 0.0 and unbraced_boom["tip_deflection_mm"] == -1.0},
         {"control": "timoshenko_shear_ignored_gives_overoptimistic_deflection", "rejected": k13_boom["tip_deflection_mm"] > (50.0 * 125.0 / (3.0 * k13_boom["EI_Nm2"])) * 1e3},
-        {"control": "cable_pretension_buckles_local_cfrp_tubes", "rejected": 3.0 * T_pre_min_N < 0.20 * P_allow_local_strut_N},
+        {"control": "cable_pretension_buckles_local_cfrp_tubes", "rejected": SF_strut > 2.0},
         {"control": "solid_rod_matches_hollow_tube_eta08_buckling", "rejected": k13_boom["tubular_buckling_gain"] > 4.5},
         {"control": "fixed_metal_octet_matches_incentre_folding_compaction", "rejected": k13_boom["volumetric_compaction_ratio"] > 3.3 * ti_boom["volumetric_compaction_ratio"]},
         {
@@ -285,7 +477,7 @@ def run_verification() -> dict[str, Any]:
 
     return {
         "repository": "aska-physical/cfrp-masts",
-        "certificate_version": "1.0.0",
+        "certificate_version": "2.0.0",
         "space_boom_5m_benchmark": {
             "k13d2u_snap_locked_boom": k13_boom,
             "al_6061_octet_boom": al_boom,
@@ -303,10 +495,17 @@ def run_verification() -> dict[str, Any]:
                 "local_tube_euler_stress_GPa": round(strut_cap["sigma_euler_GPa"], 2),
                 "local_tube_allowable_stress_MPa": round(strut_cap["sigma_allow_MPa"], 2),
                 "sp8007_knockdown_gamma": round(strut_cap["sp8007_knockdown_gamma"], 4),
-                "safety_factor_at_3x_pretension": round(P_allow_local_strut_N / (3.0 * T_pre_min_N), 2),
+                "edge_compression_at_3x_pretension_N": round(demand_edge_N, 2),
+                "link_compression_at_3x_pretension_N": round(demand_link_N, 2),
+                "safety_factor_at_3x_pretension": round(SF_strut, 2),
             },
         },
         "telecom_mast_15m_t1100g": t1100_mast_15m,
+        "finite_section_scaling": [
+            {k: (round(v, 4) if isinstance(v, float) else v) for k, v in evaluate_finite_section(n).items() if not isinstance(v, dict)}
+            for n in (1, 2, 3)
+        ],
+        "one_cell_wide_20_bay_mechanisms_at_least": chain_mechanisms(20),
         "must_fail_controls": controls,
     }
 

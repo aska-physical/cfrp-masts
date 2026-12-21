@@ -67,7 +67,7 @@ class VerifyOptimizedModeTests(unittest.TestCase):
                 cert = json.loads(cert_json.read_text(encoding="utf-8"))
                 self.assertEqual(
                     cert["space_boom_5m_benchmark"]["specific_EI_gain_vs_ti_octet_x"],
-                    14.02,
+                    12.28,
                 )
 
     def test_remaining_four_guards_fail_closed_under_O_write(self) -> None:

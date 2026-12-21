@@ -1,5 +1,15 @@
 # Changelog
 
+## [0.2.0] - 2026-12-21
+### Fixed
+- Stowed length used the 3.3166x cell-volume ratio. A mast axis shortens by `(2+sqrt2)/sqrt6 = 1.3938x`, so the 5 m boom stows to 3.587 m, not 1.508 m, and the 15 m mast to 10.762 m, not 4.523 m.
+- Stiffness came from the infinite lattice while the mast was one cell wide. That mast has no pore cables and at least `5(N-1)` mechanisms. Benchmarks now use 2 x 2 cells and the stiffness of the finite section (`EI` 365.0 kN·m², was 586.1).
+- Minimum cable pretension left out root bending (86.9 N, was 17.7 N), and the strut check left out bending and most of the pretension compression (safety factor 13.9, was 803.5).
+### Added
+- `evaluate_finite_section`, two must-fail controls, `tests/test_finite_section.py`, a second NumPy model in `studies/finite-section-mast/`, and a CI workflow.
+### Changed
+- `evaluate_incentre_mast` requires `cells_across`. Certificate version is 2.0.0.
+
 ## [0.1.0] - 2026-11-14
 ### Added
 - Initialized `aska-physical/cfrp-masts` baseline (`README.md`, `HANDOFF.md`, `CHANGELOG.md`, `verify.py`, `results/certificate.json`).
