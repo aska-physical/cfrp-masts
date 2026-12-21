@@ -7,6 +7,7 @@
 - Minimum cable pretension left out root bending (86.9 N, was 17.7 N), and the strut check left out bending and most of the pretension compression (safety factor 13.9, was 803.5).
 ### Added
 - `evaluate_finite_section`, two must-fail controls, `tests/test_finite_section.py`, a second NumPy model in `studies/finite-section-mast/`, and a CI workflow.
+- `bracing_search.py`: extra cables cannot stop the last two mechanisms per bay in the family searched; four short struts can. `octet_section.py`: the like-for-like advantage over the titanium octet is about 12.1x.
 ### Changed
 - `evaluate_incentre_mast` requires `cells_across`. Certificate version is 2.0.0.
 

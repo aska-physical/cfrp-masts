@@ -22,4 +22,5 @@ jobs:
       - run: python3 -I -B verify.py
       - run: python3 -I -B -m unittest discover -s tests
       - run: python3 -I -B studies/finite-section-mast/finite_section_fe.py
+      - run: python3 -I -B studies/finite-section-mast/octet_section.py
       - run: python3 -I -B -W error studies/fcc-end-tube-clearance/test_fcc_end_tube_clearance_r5.py

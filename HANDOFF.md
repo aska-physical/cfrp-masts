@@ -8,7 +8,7 @@ Section 1 below predates certificate 2.0.0. [`studies/finite-section-mast`](stud
 
 - **Do not apply homogenised stiffness to a mast one cell wide.** It has no pore cables and is a mechanism.
 - **Do not use 3.32x for length.** That is the volume ratio. Length shortens by 1.394x.
-- **Open, highest priority:** the 2 x 2 mast keeps two mechanisms per bay (octahedra counter-rotating about the mast axis). Short extra cables stop them, but no symmetric set tried could be held in tension together with the pore cables. Try stiff joints or added struts.
+- **Open, highest priority:** the 2 x 2 mast keeps two mechanisms per bay (octahedra counter-rotating about the mast axis). Pretension does not stop them. Neither do extra cables: of 2,481 pairs of symmetric sets that remove every mechanism, none can be held in tension together with the pore cables. Four short **struts** per bay do stop them, for 3% more mass. Next: design them to latch at deployment. See `bracing_search.py`.
 
 ## 1. What Was Learned, Decided, and Verified
 

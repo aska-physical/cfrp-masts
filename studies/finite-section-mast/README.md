@@ -23,8 +23,11 @@ Splitting the same width into more cells restores the cables. Stiffness then app
 | 1 | 0 | 0 | 0.479 |
 | 2 | 20 | 0.623 | 0.711 |
 | 3 | 64 | 0.773 | 0.801 |
+| 4 | 132 | 0.839 | 0.849 |
 
-The benchmarks now use two cells across. The advantage in $EI$ per kilogram over the titanium octet falls from 14.0x to 12.3x. The metal columns are still lattice values.
+The benchmarks now use two cells across. The advantage in $EI$ per kilogram over the titanium octet falls from 14.0x to 12.3x.
+
+The metal columns are still lattice values. [`octet_section.py`](octet_section.py) applies the same finite-section step to the octet: at two cells across its $EI$ is 1.185 and its mass 1.167 times the lattice value, so its $EI$ per kilogram rises by 1.6%. Like for like, the advantage is about **12.1x**. The certificate still reports 12.28x.
 
 ## Volume shrinks 3.32x, length shrinks 1.39x
 
@@ -47,9 +50,32 @@ python3 -I -B verify.py
 python3 -I -B studies/finite-section-mast/finite_section_fe.py   # needs NumPy
 ```
 
+## Stopping the leftover mechanisms
+
+Octahedra in a layer can counter-rotate about the mast axis. Tip shear does not drive this, but a real mast needs something to stop it. [`bracing_search.py`](bracing_search.py) tested three ways, on a mast clamped at its base layer.
+
+1. **Pretension alone does not work.** A linear programme over self-stresses with every pore cable taut finds none that stiffens all the mechanisms. This was run for 2×2×3, 2×2×5 and 3×3×3 cells, with pore cables between 0.05 and 1 and other bars between -5 and 5.
+2. **Extra cables do not work, in the family searched.** There are 435 possible cables up to two cells long that stay slack during folding. They form 132 sets with two-fold or four-fold symmetry. On a five-layer mast with 8 mechanisms:
+
+   | Added per bay | Mechanisms stopped | Every cable can be in tension |
+   |---|---|---|
+   | One set, 11 cases | all 8 | no |
+   | One set, 2 cases | 4 of 8 | yes |
+   | Two sets, 2,481 cases | all 8 | **no, in every case** |
+
+   Three or more sets, asymmetric sets and longer cables were not searched.
+3. **Four short struts per bay do work.** Members that can also push do not need the tension condition. The four chords between nodes (0, 8), (8, 19), (15, 19) and (0, 15), each 0.765 cells long, stop every mechanism. At pore-cable area the $EI$ ratio goes from 0.6228 to 0.6260 and the mass ratio from 0.7111 to 0.7327, so they add 3% mass.
+
+**Suggested next step:** design those four chords as struts that latch at full deployment. Their ends move to 54% of the deployed distance in the fold, so they need a telescoping or folding joint. Latch design, strut buckling and tube clearance are not checked here.
+
+```bash
+python3 -I -B studies/finite-section-mast/octet_section.py     # needs NumPy
+python3 -I -B studies/finite-section-mast/bracing_search.py    # needs NumPy and SciPy; not run in CI
+```
+
 ## Still open
 
-- **Two mechanisms per bay remain** in the two-cell mast. Octahedra in a layer can counter-rotate about the mast axis. Tip shear does not drive them, but a real mast needs something to stop them. A search over symmetric sets of short extra cables found sets that stop them and stay slack during folding, but not while every cable is held in tension. Stiff joints or added struts are the next things to try. That search is not part of the checks here.
+- **Two mechanisms per bay remain** in the two-cell mast; see the next section.
 - **Joints are not modelled.** Bars are pinned, and node mass is left out of every mass above.
 - **Shear stiffness** is scaled by the bending ratio, which is an assumption. Shear is under 1% of tip deflection in both benchmarks.
 - The strut check covers the 5 m boom under 50 N tip shear. The 15 m mast has no strut-force check.
