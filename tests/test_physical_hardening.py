@@ -3,7 +3,8 @@
 Covers:
   - Pin-jointed (K=1) three-mode tubular CFRP capacity P_allow = min(P_Euler, P_kink, P_shell_SP8007)
   - Honest rejection of unphysical 22.85 GPa Euler-only compressive stress on K13D2U tubes
-    (governs at 350 MPa kink-band = 42.61 kN, SF = 803.54x at 3x pretension rather than 52,453x)
+    (governs at 350 MPa kink-band = 10.65 kN on a 125 mm cell; SF = 13.92x once root bending and
+    the struts' share of 3x cable pretension are counted)
   - NASA SP-8007 thin-wall shell-buckling dominance at eta=0.98 (R_mid/t=99), capping effective
     tube gain below 1.0 even though elastic (1+eta^2)/(1-eta^2) = 49.5x
   - Fail-closed validation on NaN/Inf/bool/out-of-domain inputs and zero bare asserts across -I modes.
@@ -33,8 +34,8 @@ class TestCfrpMastsPhysicalHardening(unittest.TestCase):
         self.assertEqual(win["local_tube_allowable_stress_MPa"], 350.0)
         self.assertEqual(win["local_tube_buckling_N"], win["local_tube_kink_band_N"])
         self.assertLess(win["local_tube_buckling_N"], 0.02 * win["local_tube_euler_elastic_N"])
-        self.assertLess(win["safety_factor_at_3x_pretension"], 1000.0)
-        self.assertGreater(win["safety_factor_at_3x_pretension"], 500.0)
+        self.assertLess(win["safety_factor_at_3x_pretension"], 20.0)
+        self.assertGreater(win["safety_factor_at_3x_pretension"], 10.0)
         self.assertLess(win["sp8007_knockdown_gamma"], 0.95)
         self.assertGreater(win["sp8007_knockdown_gamma"], 0.80)
 
