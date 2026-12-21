@@ -24,6 +24,8 @@ Splitting the same width into more cells restores the cables. Stiffness then app
 | 2 | 20 | 0.623 | 0.711 |
 | 3 | 64 | 0.773 | 0.801 |
 | 4 | 132 | 0.839 | 0.849 |
+| 6 | 340 | 0.899 | 0.897 |
+| 8 | 644 | 0.926 | 0.922 |
 
 The benchmarks now use two cells across. The advantage in $EI$ per kilogram over the titanium octet falls from 14.0x to 12.3x.
 
