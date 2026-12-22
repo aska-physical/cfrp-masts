@@ -332,6 +332,7 @@ def evaluate_incentre_mast(
         defl_shear = (tip_lateral_load_N * span_m) / GA
         tip_defl_mm = (defl_bend + defl_shear) * 1e3
         P_euler = (math.pi**2 * EI) / (4.0 * (span_m**2))
+        # Engesser. Haringx, GA/2*(sqrt(1 + 4*P_euler/GA) - 1), is higher by a fraction of about (P_euler/GA)^2.
         P_cr_global_N = P_euler / (1.0 + P_euler / GA)
         k_tip = 1.0 / ((span_m**3) / (3.0 * EI) + span_m / GA)
         m_eff = tip_mass_kg + 0.24 * total_struct_mass_kg

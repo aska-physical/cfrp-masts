@@ -31,6 +31,17 @@ The benchmarks now use two cells across. The advantage in $EI$ per kilogram over
 
 The metal columns are still lattice values. [`octet_section.py`](octet_section.py) applies the same finite-section step to the octet: at two cells across its $EI$ is 1.185 and its mass 1.167 times the lattice value, so its $EI$ per kilogram rises by 1.6%. Like for like, the advantage is about **12.1x**. The certificate still reports 12.28x.
 
+Nearly all of that is the carbon. K13D2U laminate along the fiber has 12.16 times the $E/\rho$ of Ti-6Al-4V. The rest is geometry. With both masts in one material it is a change of less than 1%:
+
+| $EI$ per kg over an octet of the same material and density | This mast, 2 cells across |
+|---|---:|
+| Octet at its lattice value | 1.009 |
+| Octet at 2 cells across | 0.994 |
+
+So 12.28 = 12.16 × 1.009, and 12.09 = 12.16 × 0.994. `octet_section.py` computes and checks the split.
+
+This mast is counted here with its two loose mechanisms per bay. The four struts that stop them (below) lower its $EI$ per kilogram by about 2.5%, so the two geometry ratios become about 0.985 and 0.969.
+
 ## Volume shrinks 3.32x, length shrinks 1.39x
 
 The fold in [`fold-continuous-fcc`](https://github.com/Foundation-0/incentre-lattices/blob/9701e93a83e7f806b07b7370298e249c8ed8343c/results/fold-continuous-fcc/PROOF.md) has lattice rows $L_s=(2+a)I+uC$ with $a^2+2u^2=2$. Every row has squared length $(2+a)^2+2u^2 = 6+4a$, and $a$ runs from $\sqrt2$ to $0$. A mast axis therefore shortens by exactly

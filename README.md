@@ -19,7 +19,7 @@ Each mast bay uses thin-walled pultruded/filament-wound CFRP tubes (inner/outer 
 | Metric | Al 6061-T6 Octet Boom | 3D-Printed Ti-6Al-4V Octet | `cfrp-masts` K13D2U Snap-Lock Boom | Comparison |
 | :--- | :---: | :---: | :---: | :--- |
 | **Structural Mass** (bars only) | $21.09\text{ kg}$ | $34.61\text{ kg}$ | **$10.00\text{ kg}$** | 71% lighter than Ti |
-| **Flexural Rigidity $EI$** | $62.3\text{ kN}\cdot\text{m}^2$ | $102.9\text{ kN}\cdot\text{m}^2$ | **$365.0\text{ kN}\cdot\text{m}^2$** | 12.28x specific $EI/\text{kg}$ vs. Ti |
+| **Flexural Rigidity $EI$** | $62.3\text{ kN}\cdot\text{m}^2$ | $102.9\text{ kN}\cdot\text{m}^2$ | **$365.0\text{ kN}\cdot\text{m}^2$** | 12.28x specific $EI/\text{kg}$ vs. Ti; the carbon laminate alone gives 12.16x |
 | **Tip Deflection ($50\text{ N}$)** | $33.47\text{ mm}$ | $20.27\text{ mm}$ | **$5.72\text{ mm}$** | 3.5x–5.9x stiffer |
 | **1st Natural Frequency $f_1$** | $1.94\text{ Hz}$ | $2.17\text{ Hz}$ | **$5.47\text{ Hz}$** | 2.5x–2.8x higher |
 | **Stowed Stack Length** | $5.00\text{ m}$ (fixed) | $5.00\text{ m}$ (fixed) | **$3.59\text{ m}$** | 1.39x shorter; 3.32x less volume |
@@ -27,7 +27,17 @@ Each mast bay uses thin-walled pultruded/filament-wound CFRP tubes (inner/outer 
 
 **Corrected in certificate 2.0.0.** Earlier versions listed a stowed length of 1.51 m and $EI$ of 586.1 kN·m². The first applied the volume ratio to length. The second applied infinite-lattice stiffness to a mast one cell wide, which has no pore cables and no bending stiffness. See [the finite-section study](studies/finite-section-mast/), including the two mechanisms per bay that still need a fix.
 
-`verify.py` also sizes a **`15.0 m` T1100G telecom/defense mast** ($0.60\text{ m}$ wide, 2 x 2 cells, $179.0\text{ kg}$ of bars, stowing to **$10.76\text{ m}$**, global Haringx buckling capacity **$55.43\text{ kN}$**). For the $5\text{ m}$ boom it caps strut compression at the least of Euler, kink-band and SP-8007 shell buckling. The K13D2U kink band governs at $350\text{ MPa}$, or **$10.65\text{ kN}$** per edge strut. Under root bending plus $3\times$ the minimum cable pretension the safety factor is **$13.9$** (`9/9` controls).
+**The $EI/\text{kg}$ advantage comes from the carbon, not from the geometry.** K13D2U laminate along the fiber (562.4 GPa, 1,800 kg/m³: 60% of the [maker's typical fiber values](https://www.m-chemical.co.jp/carbon-fiber/en/product/tow/), 935 GPa and 2,200 kg/m³, plus epoxy) has 12.16 times the stiffness per kilogram of Ti-6Al-4V (113.8 GPa, 4,430 kg/m³). For a 0.25 m wide, 5 m boom (relative density cancels):
+
+| $EI$ per kg, kN·m² | Ti-6Al-4V | K13D2U |
+| :--- | :---: | :---: |
+| This mast, 2 x 2 cells | 3.00 | 36.5 |
+| Octet, lattice value (as in the table above) | 2.97 | 36.2 |
+| Octet, 2 x 2 cells | 3.02 | 36.7 |
+
+In the same material this geometry is 1.009 times the octet's lattice value and 0.994 times an octet of 2 x 2 cells. With both masts as finite sections the advantage over titanium is 12.09x. What the geometry adds is folding, not stiffness. [`octet_section.py`](studies/finite-section-mast/octet_section.py) computes these figures.
+
+`verify.py` also sizes a **`15.0 m` T1100G telecom/defense mast** ($0.60\text{ m}$ wide, 2 x 2 cells, $179.0\text{ kg}$ of bars, stowing to **$10.76\text{ m}$**, global buckling capacity **$55.43\text{ kN}$** with the Engesser shear correction). For the $5\text{ m}$ boom it caps strut compression at the least of Euler, kink-band and SP-8007 shell buckling. The K13D2U kink band governs at $350\text{ MPa}$, or **$10.65\text{ kN}$** per edge strut. Under root bending plus $3\times$ the minimum cable pretension the safety factor is **$13.9$** (`9/9` controls).
 
 ## Reproduce & Verify
 
