@@ -1,5 +1,13 @@
 # Changelog
 
+## [0.2.1] - 2026-12-22
+### Fixed
+- Text called the shear-buckling formula Haringx's. `verify.py` uses Engesser's, `P_E / (1 + P_E/GA)`. The two differ by 3 parts in a million or less here. The formula and every number stay as they were.
+- The 12.28x `EI` per kilogram over the titanium octet read as a gain from the geometry. The K13D2U laminate's own `E/rho` gives 12.16x. In one material this mast and an octet are within 1%.
+- `HANDOFF.md` counted 5 must-fail controls in `verify.py`. There are 9.
+### Added
+- `octet_section.py` computes that split, and `tests/test_attribution.py` pins both points. The certificate is unchanged (2.0.0).
+
 ## [0.2.0] - 2026-12-21
 ### Fixed
 - Stowed length used the 3.3166x cell-volume ratio. A mast axis shortens by `(2+sqrt2)/sqrt6 = 1.3938x`, so the 5 m boom stows to 3.587 m, not 1.508 m, and the 15 m mast to 10.762 m, not 4.523 m.
